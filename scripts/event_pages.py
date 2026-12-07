@@ -206,13 +206,13 @@ def render_footer(prefix=""):
 	</div>
 	<div class="socialBanner">
 		<a href="{FACEBOOK_URL}" target="_blank" rel="noopener">
-			<img src="{prefix}img/facebook-light.svg" alt="Hoss and the Hangmen on Facebook" width="50" height="50" loading="lazy" decoding="async" />
+			<img src="{prefix}img/socials/facebook-light.svg" alt="Hoss and the Hangmen on Facebook" width="50" height="50" loading="lazy" decoding="async" />
 		</a>
 		<a href="{INSTAGRAM_URL}" target="_blank" rel="noopener">
-			<img src="{prefix}img/instagram-light.svg" alt="Hoss and the Hangmen on Instagram" width="50" height="50" loading="lazy" decoding="async" />
+			<img src="{prefix}img/socials/instagram-light.svg" alt="Hoss and the Hangmen on Instagram" width="50" height="50" loading="lazy" decoding="async" />
 		</a>
 		<a href="{YOUTUBE_URL}" target="_blank" rel="noopener">
-			<img src="{prefix}img/youtube-light.svg" alt="Hoss and the Hangmen on YouTube" width="50" height="50" loading="lazy" decoding="async" />
+			<img src="{prefix}img/socials/youtube-light.svg" alt="Hoss and the Hangmen on YouTube" width="50" height="50" loading="lazy" decoding="async" />
 		</a>
 	</div>
 	<p class="footer-links"><a href="{prefix or "./"}">Home</a> &middot; <a href="{prefix}#shows">Shows</a> &middot; <a href="{prefix}booking/">Booking &amp; press kit</a> &middot; <a href="mailto:{CONTACT_EMAIL}">Email us</a></p>
