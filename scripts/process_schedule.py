@@ -159,6 +159,12 @@ def local_iso(day, hour, minute):
     return datetime(day.year, day.month, day.day, hour, minute, tzinfo=TIMEZONE).isoformat()
 
 
+def format_lineup(performers):
+    """"Ben" -> "Ben", "Ben, Anthony" -> "Ben & Anthony", three or more names -> "Full trio"."""
+    names = [name.strip() for name in (performers or "").split(",") if name.strip()]
+    if len(names) >= 3:
+        return "Full trio"
+    return " & ".join(names) or None
 def build_show(row):
     """Check one row (a dict of stripped strings) and return its JSON record.
 
@@ -222,6 +228,7 @@ def build_show(row):
         "address": row.get("address") or None,
         "zip_code": row.get("zip_code") or row.get("zip") or None,
         "performers": row.get("performers") or None,
+        "lineup": format_lineup(row.get("performers")),
         "description": row.get("description") or None,
         "country": (row.get("country") or "US").upper(),
         "timezone": row.get("timezone") or "America/Denver",

@@ -27,9 +27,9 @@ PDF_NAME = "hoss-and-the-hangmen-press-kit.pdf"
 # Files the booking page links to (booking/index.html). A test checks that these match the page.
 PHOTOS = {
     "hoss-and-the-hangmen-band-photo.jpg": "hero-band.webp",
-    "hoss-and-the-hangmen-ben.jpg": "ben.webp",
-    "hoss-and-the-hangmen-anthony.jpg": "anthony.webp",
-    "hoss-and-the-hangmen-alex.jpg": "alex.webp",
+    "hoss-and-the-hangmen-ben.jpg": "members/ben.webp",
+    "hoss-and-the-hangmen-anthony.jpg": "members/anthony.webp",
+    "hoss-and-the-hangmen-alex.jpg": "members/alex.webp",
 }
 PHOTO_QUALITY = 90
 
