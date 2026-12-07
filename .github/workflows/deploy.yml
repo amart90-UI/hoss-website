@@ -56,7 +56,7 @@ jobs:
           # The site is already built, so tell GitHub Pages not to run Jekyll on it.
           touch _site/.nojekyll
           # The poster template and its design example are only inputs to the poster script.
-          rm -f _site/img/blank-poster.webp _site/img/example_poster.png
+          rm -f _site/img/hangmen-blank.webp _site/img/hoss-blank.webp _site/img/example_poster.png
           # The .ttf fonts are only inputs to the poster and press-kit scripts; the site uses the .woff2 files.
           rm -f _site/fonts/*.ttf
 

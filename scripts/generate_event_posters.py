@@ -2,7 +2,8 @@
 """Generate a poster for each upcoming show and save it next to the show's event page.
 
 Reads the upcoming shows from data/shows.json (the same file the website uses) and draws
-the venue, city, state, date, time and a QR code onto img/blank-poster.webp.
+the venue, city, state, date, time and a QR code onto a blank template: img/hoss-blank.webp when the show's "performers" lists one
+name, otherwise img/hangmen-blank.webp (also used when performers is empty).
 Each poster is written to <site-root>/events/<page-slug>/poster.jpg, next to a 1200 x 630 share.jpg\nthat the event page names in its Open Graph tags (the link preview on Facebook, iMessage and so on).
 
 To move something on the poster, edit the LAYOUT section below. Run with --guides to draw
@@ -25,7 +26,8 @@ from event_pages import SHARE_IMAGE_NAME, SHARE_IMAGE_SIZE, short_url
 from qr_code import QRError, make_qr
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "img" / "blank-poster.webp"
+TEMPLATE = ROOT / "img" / "hangmen-blank.webp"        # band (several performers, or none listed)
+SOLO_TEMPLATE = ROOT / "img" / "hoss-blank.webp"      # a single performer
 FONT = ROOT / "fonts" / "AmaticSC-Bold.ttf"
 
 # =====================================================================================
@@ -85,6 +87,10 @@ class PosterError(Exception):
     """Invalid input that should stop the build."""
 
 
+def template_for(show):
+    """hoss-blank for a show with exactly one performer ("Ben"), else hangmen-blank."""
+    names = [name for name in (show.get("performers") or "").split(",") if name.strip()]
+    return SOLO_TEMPLATE if len(names) == 1 else TEMPLATE
 def format_date(iso_date):
     day = date.fromisoformat(iso_date)
     return f"{day.strftime('%b').upper()} {day.day}, {day.year}"
@@ -195,17 +201,23 @@ def render_poster(background, show, output, guides=False):
     os.replace(share_temporary, share)
 
 
-def generate_posters(shows_file, site_root, template=TEMPLATE, only=None, guides=False):
+def generate_posters(shows_file, site_root, template=None, only=None, guides=False):
+    """template: force one blank image for every show; None picks one per show from its performers."""
     try:
         shows = json.loads(Path(shows_file).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise PosterError(f"could not read shows from {shows_file}: {error}") from error
     if not isinstance(shows, list):
         raise PosterError(f"{shows_file} must contain a JSON list of upcoming shows")
-    try:
-        background = Image.open(template).convert("RGB")
-    except OSError as error:
-        raise PosterError(f"could not read poster template {template}: {error}") from error
+    backgrounds = {}
+    def background_for(show):
+        path = template or template_for(show)
+        if path not in backgrounds:
+            try:
+                backgrounds[path] = Image.open(path).convert("RGB")
+            except OSError as error:
+                raise PosterError(f"could not read poster template {path}: {error}") from error
+        return backgrounds[path]
 
     written = []
     for show in shows:
@@ -219,7 +231,7 @@ def generate_posters(shows_file, site_root, template=TEMPLATE, only=None, guides
             if not all(show.get(key) for key in ("venue", "city", "state", "start_time")):
                 raise KeyError
             output = Path(site_root) / page_path.strip("/") / "poster.jpg"
-            render_poster(background, show, output, guides)
+            render_poster(background_for(show), show, output, guides)
         except (KeyError, ValueError, TypeError):
             raise PosterError(f"show {show.get('id', '?')} needs a date, venue, city, state and start_time") from None
         written.append(output)
@@ -230,7 +242,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--shows-file", default="data/shows.json")
     parser.add_argument("--site-root", default=".", help="directory containing events/ (posters go in events/<slug>/)")
-    parser.add_argument("--template", default=str(TEMPLATE), help="blank poster image (PNG, JPG or WebP)")
+    parser.add_argument("--template", help="use this blank poster image for every show (PNG, JPG or WebP) instead of choosing by performers")
     parser.add_argument("--only", help="only make posters whose show id contains this text")
     parser.add_argument("--guides", action="store_true", help="draw outlines of the placement areas")
     args = parser.parse_args(argv)

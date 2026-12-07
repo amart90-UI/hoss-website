@@ -71,6 +71,16 @@ class PosterTests(unittest.TestCase):
                 self.assertEqual(share.size, (1200, 630))
             self.assertTrue((site / "events" / "2026-08-01-no-url" / "share.jpg").is_file())
 
+    def test_template_follows_performers(self):
+        def pick(value):
+            return posters.template_for(dict(SHOW, performers=value))
+        for solo in ("Ben", " Ben ", "Ben,"):
+            self.assertEqual(pick(solo), posters.SOLO_TEMPLATE)
+        for band in ("Ben, Anthony", "Ben, Anthony, Alex", None, ""):
+            self.assertEqual(pick(band), posters.TEMPLATE)
+        self.assertEqual(posters.template_for(SHOW), posters.TEMPLATE)
+        self.assertTrue(posters.SOLO_TEMPLATE.is_file())
+
     def test_only_filter(self):
         with tempfile.TemporaryDirectory() as folder:
             shows = Path(folder) / "shows.json"
