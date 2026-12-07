@@ -33,6 +33,7 @@ LOGO_BACKGROUNDS = {
     "city-star": "white",
     "abbott-and-wallace": "black",
     "horsetooth-tavern": "white",
+    "tavern-at-the-legion": "white"
 }
 BACKGROUND_CHOICES = ("black", "white")
 

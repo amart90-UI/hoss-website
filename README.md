@@ -43,7 +43,8 @@ Use the tab named `schedule`. One row per show, with this header row (column ord
 | `city` | yes | City name. |
 | `state` | yes | Two-letter code, such as `CO`. |
 | `event_url` | no | Full link to an event page. Adds an "Event details" link. |
-| `notes` | no | Short public note, such as "Ben and Anthony". |
+| `performers` | no | Comma-separated names, such as `Ben, Anthony`. Shown as a lineup line on each show: one name as is, two as `Ben & Anthony`, three or more as `Full trio`. Also picks the poster template. |
+| `notes` | no | Short public note, shown on its own line under the lineup. Leave empty for no extra line. |
 
 Rules:
 
@@ -249,7 +250,6 @@ The schedule CSV may include these event fields:
 | `zip_code` | Required; accepts a 5-digit US ZIP or ZIP+4 |
 | `country` | Optional; if present must be `US` |
 | `timezone` | Optional; if present must be `America/Denver` |
-| `performers` | Optional lineup description, such as `Ben + Anthony` |
 | `description` | Optional public-facing event description |
 
 `start_time` and `end_time` use Denver local time. Python's `zoneinfo` automatically
@@ -267,7 +267,7 @@ Google rich results are not guaranteed.
 
 ## Event posters
 
-Every upcoming show with an event page also gets a poster at `/events/<page>/poster.jpg`, linked from the page as "Download poster". `scripts/generate_event_posters.py` draws it on `img/blank-poster.webp` (3000 x 3996) using the show's data from `shows.json`: a "Live music at ..." headline, venue, city and state, date, time range, and a QR code in the bottom-left corner. The QR code encodes a short address such as `https://hossandthehangmen.com/e/5gakgx/` (keeps the code simple to scan), which redirects to the show's event page. Posters are generated during the deploy and are not committed. Each also gets a 1200 x 630 `share.jpg` beside it (the whole poster centered on a blurred copy of itself), which the event page names in its `og:image` and `twitter:image` tags so a shared event link previews with that show's poster. A plain crop of the tall poster would show only a horizontal slice. `img/example_poster.png` shows the intended design.
+Every upcoming show with an event page also gets a poster at `/events/<page>/poster.jpg`, linked from the page as "Download poster". `scripts/generate_event_posters.py` draws it on a blank template (3000 x 3996): `img/poster-templates/hoss-blank.webp` when the show's `performers` lists a single name (such as "Ben"), otherwise `img/poster-templates/hangmen-blank.webp`, using the show's data from `shows.json`: a "Live music at ..." headline, venue, city and state, date, time range, and a QR code in the bottom-left corner. The QR code encodes a short address such as `https://hossandthehangmen.com/e/5gakgx/` (keeps the code simple to scan), which redirects to the show's event page. Posters are generated during the deploy and are not committed. Each also gets a 1200 x 630 `share.jpg` beside it (the whole poster centered on a blurred copy of itself), which the event page names in its `og:image` and `twitter:image` tags so a shared event link previews with that show's poster. A plain crop of the tall poster would show only a horizontal slice.
 
 **Moving things around.** Everything to adjust is in the `LAYOUT` section at the top of `scripts/generate_event_posters.py` (positions, sizes, colors, QR placement), with each value explained in a comment. To preview changes locally with colored guide lines showing each area:
 
@@ -330,7 +330,7 @@ scripts/generate_venue_history.py  past-shows.json -> ranked venue-history.json
 scripts/process_videos.py     video sheet -> videos.json
 scripts/event_pages.py        validated shows -> individual event pages, short /e/<code>/ redirects and sitemap
 404.html                      not-found page; sends expired poster short links to the schedule
-scripts/generate_event_posters.py  shows.json + img/blank-poster.webp -> events/<page>/poster.jpg
+scripts/generate_event_posters.py  shows.json + img/poster-templates/{hoss,hangmen}-blank.webp -> events/<page>/poster.jpg
 scripts/qr_code.py            small QR code encoder used by the poster script
 tests/                        unit tests for the scripts and the booking page
 .github/workflows/deploy.yml  tests, data build and deployment

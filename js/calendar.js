@@ -105,6 +105,9 @@
 			venue.textContent = show.venue;
 		}
 		card.append(times, venue, el('p', 'cal-card-place', show.city + ', ' + show.state));
+		if (show.lineup) {
+			card.append(el('p', 'cal-card-place', show.lineup));
+		}
 		if (show.notes) {
 			card.append(el('p', 'cal-card-place', show.notes));
 		}

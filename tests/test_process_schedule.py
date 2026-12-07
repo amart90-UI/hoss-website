@@ -37,6 +37,16 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(show["state"], "CO")
         self.assertEqual(show["notes"], "Bring friends")
 
+    def test_lineup_is_formatted_from_performers(self):
+        for performers, lineup in (
+            ("Ben", "Ben"), ("Ben, Anthony", "Ben & Anthony"), (" Ben ,Anthony ", "Ben & Anthony"),
+            ("Ben, Anthony, Alex", "Full trio"), ("", None), (None, None),
+        ):
+            self.assertEqual(ps.format_lineup(performers), lineup)
+        row = "7/18/2026,7:00 PM,,Venue,,Denver,CO,,,\"Ben, Alex\""
+        header = HEADER.strip() + ",performers\n"
+        self.assertEqual(ps.parse_csv(header + row + "\n")[0]["lineup"], "Ben & Alex")
+
     def test_optional_fields_become_null(self):
         show = ps.parse_csv(csv_text("1/10/2026,7:00 PM,,Venue,,Denver,co,,"))[0]
         self.assertIsNone(show["end_time"])
