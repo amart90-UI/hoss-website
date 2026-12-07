@@ -2,8 +2,8 @@
 """Generate a poster for each upcoming show and save it next to the show's event page.
 
 Reads the upcoming shows from data/shows.json (the same file the website uses) and draws
-the venue, city, state, date, time and a QR code onto a blank template: img/hoss-blank.webp when the show's "performers" lists one
-name, otherwise img/hangmen-blank.webp (also used when performers is empty).
+the venue, city, state, date, time and a QR code onto a blank template: img/poster-templates/hoss-blank.webp when the show's "performers" lists one
+name, otherwise img/poster-templates/hangmen-blank.webp (also used when performers is empty).
 Each poster is written to <site-root>/events/<page-slug>/poster.jpg, next to a 1200 x 630 share.jpg\nthat the event page names in its Open Graph tags (the link preview on Facebook, iMessage and so on).
 
 To move something on the poster, edit the LAYOUT section below. Run with --guides to draw
@@ -26,8 +26,8 @@ from event_pages import SHARE_IMAGE_NAME, SHARE_IMAGE_SIZE, short_url
 from qr_code import QRError, make_qr
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "img" / "hangmen-blank.webp"        # band (several performers, or none listed)
-SOLO_TEMPLATE = ROOT / "img" / "hoss-blank.webp"      # a single performer
+TEMPLATE = ROOT / "img" / "poster-templates" / "hangmen-blank.webp"        # band (several performers, or none listed)
+SOLO_TEMPLATE = ROOT / "img" / "poster-templates" / "hoss-blank.webp"      # a single performer
 FONT = ROOT / "fonts" / "AmaticSC-Bold.ttf"
 
 # =====================================================================================

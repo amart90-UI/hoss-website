@@ -113,7 +113,7 @@ Generate Event JSON-LD from the upcoming show data. Do not maintain a separate m
 
 ### Event posters
 
-- scripts/generate_event_posters.py builds events/<page>/poster.jpg for every upcoming show with an event page, from data/shows.json and a blank template chosen by the show's "performers" column (img/hoss-blank.webp for one name, img/hangmen-blank.webp otherwise; design reference: img/example_poster.png). It runs in the deploy workflow; posters are generated and git-ignored.
+- scripts/generate_event_posters.py builds events/<page>/poster.jpg for every upcoming show with an event page, from data/shows.json and a blank template chosen by the show's "performers" column (img/poster-templates/hoss-blank.webp for one name, img/poster-templates/hangmen-blank.webp otherwise; design reference: img/example_poster.png). It runs in the deploy workflow; posters are generated and git-ignored.
 - Text placement is the LAYOUT section at the top of the script. The QR code (scripts/qr_code.py, pure Python) encodes a short /e/<code>/ URL, where the code is a hash of the event page path (event_pages.short_code). event_pages.py writes the redirect pages to the event page; 404.html sends unknown /e/ paths to /#shows.
 
 ## Booking and press kit
