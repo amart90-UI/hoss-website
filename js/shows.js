@@ -149,6 +149,9 @@
 			venue.textContent = show.venue;
 		}
 		details.append(venue, el('br'), document.createTextNode(show.city + ', ' + show.state));
+		if (show.lineup) {
+			details.append(el('br'), el('small', 'show-extra', show.lineup));
+		}
 		if (show.notes) {
 			details.append(el('br'), el('small', 'show-extra', show.notes));
 		}
