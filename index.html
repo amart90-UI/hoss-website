@@ -168,13 +168,23 @@
                 />
 	</h1>
 
-	<h2 id="slogan">Northern Colorado country, folk & Americana</h2>
+	<h2 id="slogan"><span>Northern Colorado</span> country, folk &amp; Americana</h2>
 
 	<div class="hero-cta">
 		<a class="btn btn-primary" href="booking/">Book the band</a>
 		<a class="btn" href="#nextShow">Next show</a>
+		<button class="btn watch-performance" type="button" id="watch-performance"
+			aria-haspopup="dialog" aria-controls="performance-dialog" hidden>Watch us perform</button>
 	</div>
 </section>
+
+<dialog id="performance-dialog" aria-labelledby="performance-title">
+	<form method="dialog">
+		<h2 id="performance-title"></h2>
+		<button type="submit" aria-label="Close video" autofocus>&times;</button>
+	</form>
+	<div class="video-frame"></div>
+</dialog>
 
 <main id="main-content" tabindex="-1">
 
