@@ -121,10 +121,36 @@ class SharedStructureTests(unittest.TestCase):
             for font in ("FacultyGlyphic-Regular", "AmaticSC-Bold", "AmaticSC-Regular"):
                 self.assertRegex(source, rf'<link rel="preload" href="(?:\.\./)?fonts/{font}-latin\.woff2" as="font"', name)
                 self.assertTrue((ROOT / "fonts" / f"{font}-latin.woff2").exists(), font)
-            self.assertIn('href="img/hero-band-mobile.webp"' if name == "home" else 'href="../img/hero-band-mobile.webp"', source, name)
             self.assertRegex(source, r'<script defer src="(?:\.\./)?js/mainFunctions\.js"></script>', name)
             self.assertIn('<meta name="theme-color" content="#323536" />', source, name)
             self.assertRegex(source, r'<html lang="en"', name)
+
+    def test_only_the_home_page_preloads_the_hero_photo(self):
+        for name, source in PAGES.items():
+            photos = [a["href"] for tag, a in parse(source).tags
+                      if tag == "link" and a.get("rel") == "preload" and "hero-band" in a.get("href", "")]
+            expected = ["img/hero-band-mobile.webp", "img/hero-band.webp"] if name == "home" else []
+            self.assertCountEqual(photos, expected, name)
+
+    def test_both_pages_share_the_click_to_load_video_script(self):
+        for name, source in PAGES.items():
+            tags = parse(source).tags
+            script = "js/videos.js" if name == "home" else "../js/videos.js"
+            self.assertEqual(sum(t == "script" and a.get("src") == script and "defer" in a
+                                 for t, a in tags), 1, name)
+            self.assertNotIn("iframe", [t for t, _ in tags], name)
+            elements = {a["id"]: (t, a) for t, a in tags if "id" in a}
+            if name == "home":
+                tag, trigger = elements["watch-performance"]
+                self.assertEqual(tag, "button")
+                self.assertIn("hidden", trigger)
+                self.assertEqual(elements[trigger["aria-controls"]][0], "dialog")
+                self.assertIn("video-gallery", elements)
+            else:
+                tag, figure = elements["booking-performance"]
+                self.assertEqual(tag, "figure")
+                self.assertIn("hidden", figure)
+                self.assertLess(source.index('id="booking-performance"'), source.index('class="booking-cta"'))
 
     def test_every_section_heading_fades_in_the_same_way(self):
         for name, source in PAGES.items():

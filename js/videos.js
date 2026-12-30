@@ -1,14 +1,20 @@
-// YouTube video gallery. Reads data/videos.json; the order in that file is the order on the page.
-// Each video shows only its thumbnail until clicked. The YouTube player loads on click and starts playing.
+// The first video in sheet order is featured on both pages and stays in the full gallery.
 (function () {
-	const DATA_URL = 'data/videos.json';
+	// Resolve relative to this script so /booking/ and subfolder previews use the same file.
+	const DATA_URL = new URL('../data/videos.json', document.currentScript.src);
 	const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 	const container = document.getElementById('video-gallery');
-	if (!container) {
-		return;
-	}
+	const watch = document.getElementById('watch-performance');
+	const dialog = document.getElementById('performance-dialog');
+	const booking = document.getElementById('booking-performance');
+	const slot = watch || booking;
+	let playing = null;
 
-	let playing = null; // {frame, button} of the video whose player is currently loaded
+	// Reserve space while fetching the sheet so the booking link doesn't move under a tap.
+	if (slot) {
+		slot.classList.add('video-pending');
+		slot.hidden = false;
+	}
 
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
@@ -22,45 +28,100 @@
 	}
 
 	function showMessage(text) {
-		container.replaceChildren(el('p', 'hardLight', text));
+		if (container) {
+			container.replaceChildren(el('p', 'hardLight', text));
+		}
 	}
 
-	// Only one player at a time: put the previous video's thumbnail back.
+	// Removing the iframe also stops audio. Only gallery and inline players have a poster to restore.
 	function resetPlaying() {
 		if (playing) {
-			playing.frame.replaceChildren(playing.button);
+			const {frame, button} = playing;
+			frame.replaceChildren();
+			if (button) {
+				frame.append(button);
+			}
 			playing = null;
 		}
 	}
 
-	function loadPlayer(frame, button, video) {
+	function loadPlayer(frame, button, video, placement) {
 		resetPlaying();
 		const iframe = el('iframe');
-		iframe.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&rel=0';
+		iframe.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&playsinline=1&rel=0';
 		iframe.title = video.title;
 		iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
 		iframe.allowFullscreen = true;
 		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 		frame.replaceChildren(iframe);
 		playing = {frame, button};
+		if (button) {
+			iframe.focus({preventScroll: true});
+		}
+
+		// This measures play requests, not confirmed playback. No tracking script is loaded here.
+		if (placement && typeof window.gtag === 'function') {
+			window.gtag('event', 'featured_video_click', {placement, video_id: video.id});
+		}
 	}
 
-	// One gallery card: thumbnail with a play button, and the title underneath.
-	function buildItem(video) {
-		const item = el('li', 'video-item');
-		const frame = el('div', 'video-frame');
+	function addPoster(frame, video, placement) {
 		const button = el('button', 'video-play');
 		button.type = 'button';
 		button.setAttribute('aria-label', 'Play video: ' + video.title);
 		const img = el('img');
-		img.src = 'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg';
+		const base = 'https://i.ytimg.com/vi/' + video.id + '/';
 		img.alt = '';
 		img.width = 480;
 		img.height = 360;
-		img.loading = 'lazy';
+		img.loading = placement ? 'eager' : 'lazy';
+		// Some uploads have no large thumbnail. Keep the play control usable even if images fail.
+		img.addEventListener('error', () => {
+			if (img.src.endsWith('/maxresdefault.jpg')) {
+				img.src = base + 'hqdefault.jpg';
+			} else {
+				img.remove();
+			}
+		});
+		img.src = base + (placement && window.innerWidth > 600 ? 'maxresdefault.jpg' : 'hqdefault.jpg');
 		button.append(img, el('span', 'video-playicon'));
-		button.addEventListener('click', () => loadPlayer(frame, button, video));
+		button.addEventListener('click', () => loadPlayer(frame, button, video, placement));
 		frame.append(button);
+	}
+
+	function feature(video) {
+		if (booking) {
+			addPoster(booking.querySelector('.video-frame'), video, 'booking');
+			booking.querySelector('figcaption').textContent = video.title;
+			booking.classList.remove('video-pending');
+		}
+		if (watch && dialog && typeof dialog.showModal === 'function') {
+			const frame = dialog.querySelector('.video-frame');
+			document.getElementById('performance-title').textContent = video.title;
+			watch.addEventListener('click', () => {
+				dialog.showModal();
+				loadPlayer(frame, null, video, 'home');
+			});
+			// The close button, Escape and backdrop all tear down the same player.
+			dialog.addEventListener('click', event => {
+				if (event.target === dialog) {
+					dialog.close();
+				}
+			});
+			dialog.addEventListener('close', () => {
+				if (!dialog.open && playing && playing.frame === frame) {
+					resetPlaying();
+				}
+				watch.focus({preventScroll: true});
+			});
+			watch.classList.remove('video-pending');
+		}
+	}
+
+	function buildItem(video) {
+		const item = el('li', 'video-item');
+		const frame = el('div', 'video-frame');
+		addPoster(frame, video);
 		item.append(frame, el('p', 'video-title', video.title));
 		return item;
 	}
@@ -77,15 +138,21 @@
 		return arrow;
 	}
 
+	function validVideo(video) {
+		return video && typeof video.id === 'string' && VIDEO_ID.test(video.id) &&
+			typeof video.title === 'string' && video.title.trim().length > 0;
+	}
+
 	function render(data) {
-		const videos = (data.videos || []).filter(video => {
-			const valid = video && VIDEO_ID.test(video.id) && typeof video.title === 'string' && video.title;
-			if (!valid) {
-				console.warn('Skipping invalid entry in ' + DATA_URL + ':', video);
-			}
-			return valid;
-		});
-		if (videos.length === 0) {
+		const rows = Array.isArray(data?.videos) ? data.videos : [];
+		if (validVideo(rows[0])) {
+			feature(rows[0]);
+		}
+		if (!container) {
+			return;
+		}
+		const videos = rows.filter(validVideo);
+		if (!videos.length) {
 			showMessage('Videos coming soon.');
 			return;
 		}
@@ -124,5 +191,10 @@
 		.catch(error => {
 			console.error('Could not load ' + DATA_URL + ':', error);
 			showMessage('Videos are unavailable right now.');
+		})
+		.finally(() => {
+			if (slot && slot.classList.contains('video-pending')) {
+				slot.hidden = true;
+			}
 		});
 })();
