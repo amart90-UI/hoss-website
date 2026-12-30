@@ -71,20 +71,6 @@
         <link rel="preload" href="../fonts/FacultyGlyphic-Regular-latin.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="../fonts/AmaticSC-Bold-latin.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="../fonts/AmaticSC-Regular-latin.woff2" as="font" type="font/woff2" crossorigin />
-        <link
-            rel="preload"
-            href="../img/hero-band-mobile.webp"
-            as="image"
-            type="image/webp"
-            media="screen and (max-width: 767px) and (orientation: portrait)"
-        />
-        <link
-            rel="preload"
-            href="../img/hero-band.webp"
-            as="image"
-            type="image/webp"
-            media="screen and (min-width: 768px), screen and (orientation: landscape)"
-        />
         <link rel="stylesheet" href="../css/style.css" />
 </head>
 
@@ -145,17 +131,23 @@
 	</nav>
 
 	<div class="booking-hero-inner">
-		<a class="booking-hero-logo" href="../" aria-label="Hoss and the Hangmen home">
-			<img src="../img/hoss-logo-light.svg" alt="Hoss and the Hangmen" width="2442" height="1468" />
-		</a>
-		<h1>Book Hoss and the Hangmen</h1>
-		<p class="booking-hero-lead">
-			Northern Colorado country, folk &amp; Americana. Covers and original songs for breweries, venues, festivals, &amp; private events.
-		</p>
+		<div class="booking-intro">
+			<a class="booking-hero-logo" href="../" aria-label="Hoss and the Hangmen home">
+				<img src="../img/hoss-logo-light.svg" alt="Hoss and the Hangmen" width="2442" height="1468" />
+			</a>
+			<h1>Book the band</h1>
+			<p class="booking-hero-lead">
+				Northern Colorado country, folk &amp; Americana.<br />
+				Available as a trio, duo or solo act.
+			</p>
+		</div>
+		<figure id="booking-performance" hidden>
+			<div class="video-frame"></div>
+			<figcaption></figcaption>
+		</figure>
 		<div class="booking-cta">
-			<a class="btn btn-primary" href="#book">Book the band</a>
-			<a class="btn" href="press/hoss-and-the-hangmen-press-kit.pdf" download>Press kit (PDF)</a>
-			<a class="btn" href="../#music">Watch &amp; listen</a>
+			<a class="btn btn-primary" href="#book">Booking inquiry</a>
+			<a class="press-link" href="press/hoss-and-the-hangmen-press-kit.pdf" download>Press kit (PDF)</a>
 		</div>
 	</div>
 </header>
@@ -202,6 +194,7 @@
 	<section class="booking-section" id="lineups" aria-labelledby="lineups-heading">
 		<h2 id="lineups-heading" class="animatableX">Pick your lineup</h2>
 		<div class="separator animatableOpacity"></div>
+		<p class="booking-note animatableY">Covers and original songs for breweries, venues, festivals, &amp; private events.</p>
 		<ul class="booking-cards animatableY">
 			<li class="booking-card">
 				<h3>Trio</h3>
@@ -505,6 +498,7 @@
 </a>
 
 <script defer src="../js/mainFunctions.js"></script>
+<script defer src="../js/videos.js"></script>
 <script defer src="../js/booking.js"></script>
 </body>
 </html>
