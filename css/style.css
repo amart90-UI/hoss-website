@@ -327,26 +327,29 @@ section {
 
 .mainView {
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	gap: clamp(12px, 2.5svh, 28px);
 	min-height: 100vh;
-	max-height: 100vh;
+	min-height: 100svh;
+	padding: 90px 5% max(24px, 4svh, env(safe-area-inset-bottom));
 	color: #efe1c6;
-	background: transparent url("../img/hero-band.webp") 60% center / cover no-repeat;
+	background: linear-gradient(transparent 26%, rgba(15, 10, 9, 0.58)),
+		url("../img/hero-band.webp") 60% center / cover no-repeat;
 }
 
-/* The logo over the hero image (see .hero-logo near the end of this file) */
-h1 {
-	position: absolute;
-	text-align: center;
-	width: 100%;
-	max-width: 700px;
-	margin: 0;
+/* Keep the logo, title and actions in flow so wrapping text never covers a button.
+   Rellax preserves the horizontal translation when it moves the logo. */
+.mainView h1 {
+	position: relative;
+	align-self: flex-start;
 	left: 50%;
 	transform: translateX(-50%);
-	bottom: 20%;
+	width: min(94%, 62svh, 620px);
 	line-height: 0;
-	opacity: 0;
-	animation: opacity 2s cubic-bezier(0.17, 0.67, 0.14, 0.97) both;
-	animation-delay: 1s;
+	animation: opacity 0.75s ease-out both;
 }
 
 @keyframes opacity {
@@ -367,30 +370,17 @@ h2 {
 
 /* The tagline under the hero logo */
 h2#slogan {
-	position: absolute;
 	text-align: center;
-	width: 80%;
-	left: 50%;
-	bottom: 10%;
-	font-size: 7vh;
-	font-weight: 700;
+	font-size: clamp(1.55rem, min(9vw, 5svh), 3.6rem);
+	line-height: 1.15;
 	color: #efe1c6;
 	text-shadow: 0 2px 10px #323536;
-	opacity: 0;
-	transform: translateY(-45px);
-	animation: slideY 2s cubic-bezier(0.17, 0.67, 0.14, 0.97) both;
-	animation-delay: 1s;
+	text-wrap: balance;
+	animation: opacity 0.75s ease-out both;
 }
 
-@keyframes slideY {
-	from {
-		opacity: 0;
-		transform: translateY(-45px) translateX(-50%);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) translateX(-50%);
-	}
+#slogan span {
+	display: block;
 }
 
 p {
@@ -758,17 +748,6 @@ footer .socialBanner {
 }
 
 @media screen and (max-width: 767px) {
-	h1 {
-		width: 100%;
-		bottom: 40%;
-	}
-
-	h2#slogan {
-		width: 90%;
-		font-size: 5vh;
-		bottom: 20%;
-	}
-
 	section {
 		padding: 50px 5% 50px 5%;
 	}
@@ -849,6 +828,7 @@ footer .socialBanner {
 }
 
 .video-item {
+	min-width: 0;
 	flex: 0 0 min(80vw, 380px);
 	scroll-snap-align: start;
 }
@@ -927,6 +907,8 @@ footer .socialBanner {
 }
 
 .video-title {
+	overflow-wrap: anywhere;
+	text-wrap: balance;
 	margin: 12px 0 0 0;
 	color: #efe1c6;
 	text-align: center;
@@ -1322,48 +1304,174 @@ span.cal-day.is-today {
 	font-size: 1rem;
 }
 
-/* "Book the band" and "Next show" buttons at the bottom of the home page hero */
+.video-pending {
+	visibility: hidden;
+}
+
+/* Watch occupies a separate row on phones. */
 .hero-cta {
-	position: absolute;
-	left: 50%;
-	bottom: 3vh;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 12px;
-	width: 90%;
-	transform: translateX(-50%);
-	opacity: 0;
-	animation: opacity 2s cubic-bezier(0.17, 0.67, 0.14, 0.97) both;
-	animation-delay: 1s;
+	width: min(100%, 450px);
+	margin-top: clamp(4px, 1.5svh, 18px);
 }
 
 .hero-cta .btn {
-	background-color: rgba(50, 53, 54, 0.75);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px 6px;
+	font-family: inherit;
+	font-size: clamp(0.75rem, 3.5vw, 0.92rem);
+	background-color: rgba(32, 29, 27, 0.8);
+}
+
+.hero-cta .btn[hidden] {
+	display: none;
 }
 
 .hero-cta .btn-primary {
 	background-color: #ff9760;
 }
 
+.hero-cta .watch-performance {
+	grid-column: 1 / -1;
+	gap: 0.75em;
+	color: #323536;
+	background-color: #efe1c6;
+	cursor: pointer;
+}
+
+.watch-performance::before {
+	content: "";
+	border: 0.52em solid transparent;
+	border-left: 0.85em solid currentColor;
+	border-right: none;
+}
+
 .hero-cta .btn:hover {
 	background-color: #AA5321;
+	color: #fff;
 }
 
 .hero-cta .btn-primary:hover {
 	background-color: #efe1c6;
+	color: #323536;
 }
 
-/* Desktop and tablet: move the logo and tagline up to make room for the buttons.
-   On phones the existing positions already leave room. */
-@media screen and (min-width: 768px) {
+@media (min-width: 700px), (orientation: landscape) {
+	#slogan span {
+		display: inline;
+	}
+
 	h2#slogan {
-		bottom: calc(3vh + 60px);
+		font-size: clamp(1.35rem, min(5vw, 6.5svh), 3.75rem);
+	}
+
+	.hero-cta {
+		width: auto;
+		max-width: 100%;
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.hero-cta .btn {
+		font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+		padding-inline: clamp(10px, 2vw, 25px);
+	}
+
+	.hero-cta a[href="#nextShow"] {
+		order: 1;
+	}
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+	.mainView {
+		padding: 66px 4% 14px;
+		gap: 8px;
 	}
 
 	.mainView h1 {
-		bottom: max(20%, calc(11.5vh + 75px));
+		width: min(55svh, 46vw);
 	}
+
+	.hero-cta {
+		margin-top: 0;
+		gap: 8px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mainView h1, h2#slogan {
+		animation: none;
+	}
+
+	.mainView h1 {
+		transform: translateX(-50%) !important;
+	}
+
+	.video-play:hover img, .video-play:hover .video-playicon {
+		transform: none;
+	}
+}
+
+/* Native modal keeps focus inside and handles Escape. */
+html:has(#performance-dialog[open]) {
+	overflow: hidden;
+}
+
+#performance-dialog {
+	width: min(94vw, 960px, (100dvh - 86px) * 16 / 9);
+	max-width: 100%;
+	max-height: 96dvh;
+	margin: auto;
+	border: 0;
+	border-radius: 14px;
+	background: #242626;
+	color: #efe1c6;
+}
+
+#performance-dialog::backdrop {
+	background-color: rgba(0, 0, 0, 0.86);
+}
+
+#performance-dialog form {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 10px 8px 16px;
+}
+
+#performance-title {
+	font: 700 clamp(0.95rem, 2vw, 1.2rem)/1.35 "Faculty Glyphic", sans-serif;
+	color: inherit;
+	overflow-wrap: anywhere;
+	max-height: 20dvh;
+	overflow-y: auto;
+}
+
+#performance-dialog button {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	border: 0;
+	background-color: #efe1c6;
+	color: #323536;
+	font-size: 1.9rem;
+	cursor: pointer;
+}
+
+#performance-dialog button:focus-visible {
+	outline: 2px solid #ff9760;
+	outline-offset: 3px;
+}
+
+#performance-dialog .video-frame {
+	border-radius: 0;
 }
 
 /* Link line in the footer, and the booking pointer in the contact section */
@@ -1384,58 +1492,57 @@ main:focus {
 
 .booking-hero {
 	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 85vh;
-	padding: 110px 5% 60px;
+	padding: max(84px, calc(5svh + 56px)) 4% 24px;
 	text-align: center;
-	background: linear-gradient(rgba(50, 53, 54, 0.5), rgba(50, 53, 54, 0.88)),
-		url("../img/hero-band.webp") 60% center / cover no-repeat;
+	background: linear-gradient(155deg, #262525, #1e2021);
 }
 
-/* Fades in the way the home page hero does (same keyframes and easing). */
+.booking-hero .shareBtn {
+	top: 5svh;
+}
+
 .booking-hero-inner {
-	width: min(720px, 100%);
-	animation: opacity 1.5s cubic-bezier(0.17, 0.67, 0.14, 0.97) both;
-	animation-delay: 0.3s;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: clamp(14px, 2.3svh, 24px);
+	max-width: 600px;
+	margin: auto;
 }
 
 .booking-hero-logo {
 	display: block;
-	width: min(340px, 65vw);
-	margin: 0 auto 20px;
+	width: min(48vw, 24svh, 235px);
+	margin: 0 auto 12px;
 }
 
 .booking-hero-logo img {
 	display: block;
 	width: 100%;
 	height: auto;
-	filter: drop-shadow(0 2px 10px #323536);
 }
 
-/* The global h1 rule positions the home page logo; undo it here */
 .booking-hero h1 {
-	position: static;
-	width: auto;
-	max-width: none;
-	margin: 0;
-	transform: none;
-	opacity: 1;
-	animation: none;
 	font-family: "Amatic SC", cursive;
-	font-size: clamp(2.6rem, 8vw, 4.5rem);
+	font-size: clamp(2.6rem, 12vw, 4rem);
 	line-height: 1.05;
-	color: #efe1c6;
-	text-shadow: 0 2px 10px #323536;
 }
 
-.booking-hero p.booking-hero-lead {
-	margin: 16px auto 28px;
-	max-width: 36em;
-	font-size: 1.1rem;
-	line-height: 1.5;
-	text-shadow: 0 2px 10px #323536;
+.booking-hero-lead {
+	margin: 10px 0 0;
+	font-size: clamp(0.875rem, 3.9vw, 1.1rem);
+	line-height: 1.45;
+	text-wrap: balance;
+}
+
+#booking-performance figcaption {
+	min-height: 1.35em;
+	margin-top: 10px;
+	font-size: clamp(1rem, 4.4vw, 1.2rem);
+	font-weight: 700;
+	line-height: 1.35;
+	text-align: left;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
 }
 
 .booking-cta {
@@ -1445,12 +1552,126 @@ main:focus {
 	gap: 12px;
 }
 
-.booking-hero .btn:not(.btn-primary) {
-	background-color: rgba(50, 53, 54, 0.75);
+.booking-hero .booking-cta {
+	flex-direction: column;
+	gap: 6px;
 }
 
-.booking-hero .btn:not(.btn-primary):hover {
-	background-color: #AA5321;
+.booking-hero .btn {
+	padding: 14px 20px;
+	font-size: 0.95rem;
+}
+
+.press-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding-inline: 12px;
+	font-size: 0.85rem;
+	letter-spacing: 0.06em;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	text-transform: uppercase;
+}
+
+.press-link:hover, .press-link:focus-visible {
+	color: #ff9760;
+}
+
+/* Keep the inquiry within reach on shorter phones. */
+@media (max-height: 700px) and (orientation: portrait) {
+	.booking-hero {
+		padding-top: 76px;
+	}
+
+	.booking-hero .shareBtn {
+		top: 14px;
+	}
+
+	.booking-hero .menu {
+		top: 14px;
+	}
+
+	.booking-hero-logo {
+		width: 19svh;
+		margin-bottom: 6px;
+	}
+
+	.booking-hero-inner {
+		gap: 12px;
+	}
+
+	.booking-hero-lead {
+		margin-top: 6px;
+	}
+}
+
+/* Wide screens move the player alongside the introduction and inquiry.
+   If the sheet is unavailable the original single column stays centered. */
+@media (min-width: 900px), (min-width: 650px) and (max-height: 510px) {
+	.booking-hero {
+		padding: max(104px, 14svh) 6% 9svh;
+	}
+
+	.booking-hero-inner:has(#booking-performance:not([hidden])) {
+		max-width: 1240px;
+		grid-template-columns: 2fr 3fr;
+		column-gap: 5%;
+		align-items: center;
+		text-align: left;
+	}
+
+	#booking-performance {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		min-width: 0;
+	}
+
+	.booking-hero-inner:has(#booking-performance:not([hidden])) .booking-hero-logo {
+		width: min(85%, 42svh, 320px);
+		margin: 0 0 20px;
+	}
+
+	.booking-intro {
+		align-self: end;
+		min-width: 0;
+	}
+
+	.booking-hero .booking-cta {
+		align-self: start;
+		flex-direction: row;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.booking-hero-inner:has(#booking-performance:not([hidden])) .booking-cta {
+		justify-content: flex-start;
+	}
+}
+
+@media (min-width: 650px) and (max-height: 510px) {
+	.booking-hero {
+		padding: 78px 4% 12px;
+	}
+
+	.booking-hero-inner:has(#booking-performance:not([hidden])) .booking-hero-logo {
+		width: min(32svh, 145px);
+		margin-bottom: 8px;
+	}
+
+	.booking-hero h1 {
+		font-size: 2.2rem;
+	}
+
+	.booking-hero-lead, #booking-performance figcaption {
+		font-size: 0.9rem;
+	}
+
+	.booking-hero .btn, .booking-hero .press-link {
+		font-size: 0.75rem;
+		padding: 10px;
+	}
 }
 
 /* Gutters, headings and separators come from the shared section rules; only the min-height differs. */
@@ -1840,11 +2061,6 @@ a.booking-venue-logo:focus-visible {
 }
 
 @media screen and (max-width: 767px) {
-	.booking-hero {
-		min-height: 0;
-		padding-top: 100px;
-	}
-
 	.booking-facts > div {
 		grid-template-columns: 1fr;
 		gap: 4px;
@@ -1853,23 +2069,15 @@ a.booking-venue-logo:focus-visible {
 	.booking-cta .btn {
 		flex: 1 1 auto;
 	}
-
-	.hero-cta .btn {
-		flex: 0 1 auto;
-	}
 }
 
 /* Phones held upright only show a narrow slice of the wide hero photo, so they load a smaller,
    pre-cropped copy (img/hero-band-mobile.webp, 1100x1485) instead of the 2970px original.
-   Keep the matching preload media queries in index.html and booking/index.html in sync. */
+   Keep the matching preload media queries in index.html in sync. */
 @media screen and (max-width: 767px) and (orientation: portrait) {
-.mainView {
-background-image: url("../img/hero-band-mobile.webp");
-background-position: center;
-}
-.booking-hero {
-background-image: linear-gradient(rgba(50, 53, 54, 0.5), rgba(50, 53, 54, 0.88)),
-url("../img/hero-band-mobile.webp");
-background-position: center;
-}
+	.mainView {
+		background-image: linear-gradient(transparent 22%, rgba(15, 10, 9, 0.6)),
+			url("../img/hero-band-mobile.webp");
+		background-position: center;
+	}
 }
