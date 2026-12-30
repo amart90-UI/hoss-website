@@ -66,7 +66,9 @@ Open the video Google Sheet: **`https://docs.google.com/spreadsheets/d/1ih3MdZYO
 | `id` | yes | The 11-character YouTube video ID. For `https://www.youtube.com/watch?v=WvEge0fWXK0` or `https://youtu.be/WvEge0fWXK0`, the ID is `WvEge0fWXK0`. |
 | `url` | no | Not used by the site. Handy to keep as a reference. |
 
-The row order in the sheet is the order in the gallery. The video must be public (or unlisted) and must allow embedding on other sites.
+**The first video row below the column names is the featured performance.** Move a video to the top of the sheet to change the home page's “Watch us perform” button and the player on the booking page. The booking caption uses the title as written in the sheet. The next successful build picks up your changes. Keep the header row in place.
+
+The gallery includes every video in sheet order, including the featured performance. The video must be public (or unlisted) and must allow embedding on other sites.
 
 The "Watch more on YouTube" link comes from `channel_url` in `data/videos.json` in this repo, because the sheet has no column for it.
 
@@ -78,7 +80,7 @@ These live in `index.html`.
 - **Member names, roles and photos:** the three `card` blocks. Each photo has a small blurred version (`*-blur.webp`) that shows first and a full version that loads as the card scrolls into view. Add both files to `img/` and update the `src` and `data-src` paths.
 - **Social links:** the Facebook and Instagram links appear in the top-left buttons and in the shared footer (see [Site footer](#site-footer)).
 - **Booking email:** the `mailto:` link in the `contact` section.
-- **Hero image:** `img/hero-band.webp`, set in the `.mainView` rule in `css/style.css`. The logo over it is `img/hoss-logo-light.svg`. Phones held upright load `img/hero-band-mobile.webp` instead, a 1100x1485 crop of the same photo (about 54 KB). If you replace the hero photo, re-crop the mobile copy too. The `<link rel="preload">` tags in `index.html` and `booking/index.html` use the same breakpoint as the CSS.
+- **Hero image:** `img/hero-band.webp`, set in the `.mainView` rule in `css/style.css`. The logo over it is `img/hoss-logo-light.svg`. Phones held upright load `img/hero-band-mobile.webp` instead, a 1100x1485 crop of the same photo (about 54 KB). If you replace the hero photo, re-crop the mobile copy too. The image preloads in `index.html` match the CSS breakpoints. The booking page uses the video thumbnail instead.
 - **Fonts:** Faculty Glyphic and Amatic SC are hosted in `fonts/` as Latin-subset `.woff2` files (declared with `@font-face` at the top of `css/style.css`), so pages make no requests to Google. The `.ttf` files in `fonts/` are only used by the poster and press-kit scripts and are not deployed.
 - **Colors and fonts:** `css/style.css`. The page uses Amatic SC for headings and Faculty Glyphic for body text from Google Fonts.
 
@@ -129,7 +131,9 @@ The workflow is `.github/workflows/deploy.yml`.
 - `js/calendar.js` adds a List / Calendar toggle above the show list and builds a monthly calendar from the same `data/shows.json` in plain JavaScript (no library). Highlighted days have a show; selecting one shows its time, venue and a link to the event page. It starts at the current month (in `America/Denver`) and runs to the later of three months ahead or the month of the last upcoming show. Dates and times are the band's Denver times; if the visitor's time zone shows a different time, their local time is added under the show. Each show links to its event page.
 - The next-show link opens that show's event page. Upcoming show listings and event pages include Google Maps directions when an address is available, and a Google Calendar link when both start and end times are available.
 - A static event page is generated only when that show's row includes an address and ZIP code; shows without those fields remain listed but do not get an event-page link.
-- `js/videos.js` draws the horizontally scrolling gallery. It shows YouTube thumbnails only. The YouTube player (`youtube-nocookie.com`) loads when a visitor clicks a video, and the video starts playing right away.
+- `js/videos.js` reads the same file on both pages. The home page opens a dialog, and the booking page plays the featured video inline. The home page gallery remains scrollable. The YouTube player (`youtube-nocookie.com`) only loads on request. Closing the dialog or choosing another video stops the previous player.
+- If the list fails to load or the first entry is invalid, the featured controls stay hidden. The booking inquiry and press kit remain available.
+- If a Google tag is installed, `featured_video_click` reports a request to play the featured video with `placement` (`home` or `booking`) and `video_id`. This measures taps only. The video script does not install analytics.
 
 ## One-time setup
 
@@ -318,7 +322,7 @@ sitemap.xml, robots.txt       for search engines (contain the domain)
 css/style.css                 styles (compiled from the template, edited directly)
 js/mainFunctions.js           menu, parallax, scroll animations, lazy images, back-to-top
 js/shows.js                   renders shows and Event JSON-LD from data/*.json
-js/videos.js                  renders the video gallery, click-to-load player
+js/videos.js                  featured performance and click-to-load video gallery
 js/vendor/rellax.min.js       parallax library (self-hosted)
 img/                          optimized images and icons (og-image.jpg is the link-preview image)
 data/videos.json              committed copy of the video list (see note below)
